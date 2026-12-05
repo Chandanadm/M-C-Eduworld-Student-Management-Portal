@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+/* FULL PAGE BACKGROUND IMAGE */
+body {
+    background: url("{{ url_for('static', filename='uploads/Screenshot 2025-11-27 204819.png') }}") no-repeat center center fixed;
+    background-size: cover;
+    margin: 0;
+    padding: 0;
+}
+
+/* HEADER */
+.header-box {
+    background: rgba(255,255,255,0.65);
+    backdrop-filter: blur(12px);
+    padding: 25px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+    animation: fadeIn 0.8s ease;
+}
+
+.header-box img {
+    width: 70px;
+    height: 70px;
+    border-radius: 12px;
+}
+
+.header-text h2 {
+    margin: 0;
+    font-size: 26px;
+    color: #4a2b8c;
+    font-weight: 700;
+}
+
+.header-text p {
+    margin: 2px 0 0;
+    color: #555;
+    font-size: 14px;
+}
+
+/* GRID */
+.card-grid {
+    display: flex;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+/* CARD */
+.card {
+    width: 240px;
+    padding: 25px;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.55);
+    backdrop-filter: blur(10px);
+    text-align: center;
+    transition: 0.3s ease;
+    cursor: pointer;
+    color: #333;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+    animation: pop 0.8s ease;
+    perspective: 1000px;
+}
+
+@keyframes pop {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.card:hover {
+    transform: translateY(-6px) rotateX(6deg) rotateY(-6deg);
+    background: rgba(255,255,255,0.85);
+    box-shadow: 0 10px 30px rgba(255,215,0,0.25);
+}
+
+/* ▼▼ PREMIUM BLACK+GOLD ICON STYLE ▼▼ */
+.card i {
+    font-size: 46px;
+    margin-bottom: 16px;
+
+    /* Black → Gold Gradient */
+    background: linear-gradient(135deg, #5113c5, #b1944b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+
+    /* Gold Glow */
+    filter: drop-shadow(0px 0px 6px rgba(255, 215, 0, 0.55));
+
+    transition: 0.3s ease;
+    position: relative;
+    display: inline-block;
+}
+
+/* GOLD ANIMATED RING */
+.card i::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,215,0,0.45);
+    box-shadow: 0 0 20px rgba(255,200,60,0.45);
+    animation: ringPulse 2.2s infinite ease-in-out;
+    pointer-events: none;
+}
+
+/* Gold glow boost on hover */
+.card:hover i {
+    transform: scale(1.15);
+    filter: drop-shadow(0px 0px 15px rgba(255, 215, 0, 0.9));
+}
+
+/* GOLD RING ANIMATION */
+@keyframes ringPulse {
+    0% { transform: scale(0.9); opacity: 0.75; }
+    50% { transform: scale(1.12); opacity: 1; }
+    100% { transform: scale(0.9); opacity: 0.75; }
+}
+/* ▲▲ PREMIUM BLACK+GOLD ICON STYLE ▲▲ */
+
+/* CONTACT BOX */
+.contact-box {
+    margin-top: 40px;
+    padding: 20px;
+    background: rgba(255,255,255,0.55);
+    backdrop-filter: blur(10px);
+    border-radius: 18px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.contact-box h3 {
+    margin-bottom: 10px;
+    color: #4a2b8c;
+}
+</style>
+
+
+<!-- HEADER -->
+<div class="header-box">
+    <img src="/static/uploads/logo.png" alt="Logo">
+    <div class="header-text">
+        <h2>Welcome, {{ user }}</h2>
+        <p>This is your student portal — clean, modern, and ready 🚀</p>
+    </div>
+</div>
+
+<!-- GRID -->
+<div class="card-grid">
+
+    <a href="{{ url_for('register') }}" class="card">
+        <i class="fa fa-user-plus"></i>
+        <h4>New Student</h4>
+        <p>Add a new student</p>
+    </a>
+
+    <a href="{{ url_for('marks') }}" class="card">
+        <i class="fa fa-book"></i>
+        <h4>Marks</h4>
+        <p>Record student scores</p>
+    </a>
+
+    <a href="{{ url_for('timetable') }}" class="card">
+        <i class="fa fa-calendar"></i>
+        <h4>Timetable</h4>
+        <p>Manage schedule</p>
+    </a>
+
+    <a href="{{ url_for('topper') }}" class="card">
+        <i class="fa fa-trophy"></i>
+        <h4>Topper</h4>
+        <p>See top students</p>
+    </a>
+
+    <a href="{{ url_for('admin') }}" class="card">
+        <i class="fa fa-toolbox"></i>
+        <h4>Admin</h4>
+        <p>View all database entries</p>
+    </a>
+
+</div>
+
+<!-- CONTACT -->
+<div class="contact-box">
+    <h3>📞 Contact</h3>
+    <p><b>Email:</b> chandanadm20@gmail.com</p>
+    <p><b>Phone:</b> +91 9535241119</p>
+    <p><b>Website:</b> M&C EduWorld</p>
+</div>
+
+{% endblock %}

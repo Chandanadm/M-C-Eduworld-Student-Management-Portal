@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>M&C EduWorld</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+
+            /* 🌈 NEW LIGHT GRADIENT BACKGROUND */
+            background: linear-gradient(135deg, #4f1fdea7, #ccb8b8, #87366f, #50b1b1);
+            background-size: 300% 300%;
+            animation: bgMove 15s ease infinite;
+        }
+
+        @keyframes bgMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glass Sidebar */
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background: rgba(255,255,255,0.55);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 25px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.1);
+            animation: slideIn 0.7s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-150px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .sidebar a {
+            padding: 15px 20px;
+            text-decoration: none;
+            color: #444;
+            font-size: 16px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.3s ease;
+            border-radius: 10px;
+            margin: 4px 12px;
+        }
+
+        /* Neon hover underline */
+        .sidebar a:hover {
+            background: rgba(255,255,255,0.9);
+            box-shadow: 0 4px 10px rgba(100,100,255,0.2);
+            transform: translateX(8px);
+        }
+
+        .sidebar i {
+            font-size: 18px;
+            color: #6722bd;
+        }
+
+        /* Content area */
+        .content {
+            margin-left: 260px;
+            padding: 30px;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <a href="{{ url_for('dashboard') }}"><i class="fa fa-home"></i> Dashboard</a>
+    <a href="{{ url_for('register') }}"><i class="fa fa-user-plus"></i> Register</a>
+    <a href="{{ url_for('marks') }}"><i class="fa fa-book"></i> Marks</a>
+    <a href="{{ url_for('timetable') }}"><i class="fa fa-calendar"></i> Timetable</a>
+    <a href="{{ url_for('topper') }}"><i class="fa fa-trophy"></i> Topper</a>
+    <a href="{{ url_for('admin') }}"><i class="fa fa-toolbox"></i> Admin</a>
+    <a href="{{ url_for('settings') }}"><i class="fa fa-cog"></i> Settings</a>
+    <a href="{{ url_for('payment') }}"><i class="fa fa-credit-card"></i> Payment</a>
+    <a href="{{ url_for('logout') }}"><i class="fa fa-sign-out"></i> Logout</a>
+</div>
+
+<!-- Page Content -->
+<div class="content">
+    {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>

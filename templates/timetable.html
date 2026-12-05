@@ -1,0 +1,455 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+:root{
+  --card:#ffffff;
+  --glass: rgba(255,255,255,0.8);
+  --accent: #7d18d7;
+  --muted: #777;
+}
+/* Page */
+.page {
+  max-width: 1180px;
+  margin: 18px auto;
+  padding: 18px;
+  font-family: Poppins, system-ui, sans-serif;
+  color:#222;
+}
+
+/* header controls */
+.header {
+  display:flex;
+  gap:12px;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:14px;
+}
+.left-controls { display:flex; gap:8px; align-items:center; }
+.input { padding:8px 10px; border-radius:8px; border:1px solid rgba(0,0,0,0.08); }
+.btn {
+  background: linear-gradient(90deg,var(--accent),#a826ff);
+  color:white; padding:9px 12px; border-radius:10px; border:none; cursor:pointer; font-weight:700;
+}
+.ghost { background:transparent; border:1px solid rgba(0,0,0,0.08); padding:8px 10px; border-radius:8px; cursor:pointer; }
+
+/* grid container */
+.board {
+  background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(250,250,255,1));
+  padding:14px; border-radius:12px; box-shadow:0 10px 30px rgba(6,6,20,0.06);
+}
+
+/* table like grid */
+.grid {
+  display:grid;
+  grid-template-columns: 140px repeat(7, 1fr);
+  gap:10px;
+  align-items:stretch;
+}
+
+/* header cell */
+.cell.head {
+  background: var(--card);
+  padding:10px;
+  text-align:center;
+  border-radius:8px;
+  font-weight:800;
+  box-shadow:0 6px 18px rgba(6,6,20,0.04);
+}
+
+/* time column cell */
+.time-cell {
+  background: var(--glass);
+  padding:10px;
+  border-radius:8px;
+  text-align:center;
+  font-weight:700;
+  color:var(--muted);
+  box-shadow:0 6px 18px rgba(6,6,20,0.03);
+}
+
+/* slot cell */
+.slot {
+  min-height:82px;
+  background: white;
+  border-radius:8px;
+  padding:8px;
+  position:relative;
+  box-shadow:0 6px 18px rgba(6,6,20,0.03);
+  transition: transform .12s ease, box-shadow .12s ease;
+  overflow:hidden;
+}
+.slot.empty { color:#999; display:flex; align-items:center; justify-content:center; font-weight:600; }
+.slot:hover { transform: translateY(-4px); box-shadow:0 18px 40px rgba(6,6,20,0.06); cursor:pointer; }
+
+.subject { font-weight:800; color:#2b2ed6; font-size:14px; }
+.teacher { margin-top:6px; color:#666; font-size:13px; }
+
+/* small action cluster in top-right */
+.cell-actions {
+  position:absolute;
+  right:6px;
+  top:6px;
+  display:flex;
+  gap:6px;
+  z-index:5;
+}
+.action-circle {
+  width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; border-radius:6px;
+  background: rgba(0,0,0,0.03); border: none; cursor:pointer; font-weight:800;
+}
+.action-circle:hover { background: rgba(0,0,0,0.06); }
+
+/* mini add button (keeps compatibility) */
+.slot .mini {
+  position:absolute; right:8px; top:8px; background:transparent; border:none; font-weight:800; font-size:18px; cursor:pointer; padding:4px; border-radius:6px;
+}
+
+/* published pill placeholder */
+.pill { position:absolute; left:8px; bottom:8px; background:#e8f7ee; color:#0b7b3a; padding:6px 10px; border-radius:999px; font-weight:700; font-size:12px; }
+
+/* footer controls */
+.tools { display:flex; gap:10px; justify-content:flex-end; margin-top:12px; }
+
+/* modal */
+.modal {
+  position:fixed; inset:0; display:none; align-items:center; justify-content:center; background: rgba(0,0,0,0.45); z-index:1500;
+}
+.modal .card {
+  width:430px; background:white; padding:16px; border-radius:12px; box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+}
+.modal .card h3 { margin:0 0 6px 0; }
+.modal .row { display:flex; gap:8px; margin-top:8px; }
+.modal .row .col { flex:1; }
+.modal input, .modal select, .modal textarea { width:100%; padding:10px; border-radius:8px; border:1px solid rgba(0,0,0,0.08) }
+
+.small { color:#666; font-size:13px; }
+
+/* responsive */
+@media (max-width:980px) {
+  .grid { grid-template-columns: 120px repeat(7, 1fr); }
+  .slot { min-height:72px; }
+}
+@media (max-width:640px) {
+  .grid { grid-template-columns: 90px repeat(7, 1fr); grid-auto-rows: minmax(40px, auto); gap:8px; }
+  .modal .card { width:92%; }
+}
+</style>
+
+<div class="page">
+  <div class="header">
+    <div class="left-controls">
+      <label style="font-weight:800">Class</label>
+      <input id="classInput" class="input" placeholder="Type class (e.g. 11A, UG)">
+      <button id="loadBtn" class="btn">Load</button>
+      <button id="clearBtn" class="ghost">Clear</button>
+    </div>
+
+    <div>
+      <button id="exportBtn" class="ghost">Export JSON</button>
+      <button id="importBtn" class="ghost">Import JSON</button>
+      <input id="fileImporter" type="file" accept="application/json" style="display:none">
+      <button id="printBtn" class="ghost">Print</button>
+    </div>
+  </div>
+
+  <div class="board">
+    <div class="grid" id="gridRoot">
+      <!-- header row created by JS -->
+    </div>
+
+    <div class="tools">
+      <div class="small">Note: changes stored locally in your browser per class. Use Export to save a file.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="modal" aria-hidden="true">
+  <div class="card">
+    <h3 id="modalTitle">Edit slot</h3>
+    <div style="margin-top:8px;">
+      <label style="font-weight:700">Class</label>
+      <input id="mClass">
+    </div>
+    <div class="row">
+      <div class="col">
+        <label style="font-weight:700">Day</label>
+        <select id="mDay"></select>
+      </div>
+      <div class="col">
+        <label style="font-weight:700">Slot</label>
+        <select id="mSlotSelect"></select>
+      </div>
+    </div>
+
+    <div style="margin-top:8px;">
+      <label style="font-weight:700">Subject</label>
+      <input id="mSubject" placeholder="Subject name">
+    </div>
+
+    <div style="margin-top:8px;">
+      <label style="font-weight:700">Teacher</label>
+      <input id="mTeacher" placeholder="Teacher name">
+    </div>
+
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+      <button id="saveModalBtn" class="btn">Save</button>
+      <button id="deleteModalBtn" class="ghost" style="background:#ffefef;color:#b00020">Delete</button>
+      <button id="closeModalBtn" class="ghost">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Timetable static editor — localStorage per-class + import/export + inline edit/delete */
+const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const defaultSlots = ["08:30-09:15","09:20-10:05","10:15-11:00","11:10-11:55","12:15-13:00","13:40-14:25","14:30-15:15"];
+const gridRoot = document.getElementById('gridRoot');
+const classInput = document.getElementById('classInput');
+
+let state = { klass: '', cells: {} }; // cells key: `${day}|${slot}` -> {subject,teacher}
+
+/* ---------- helpers: storage ---------- */
+function storageKey(klass){ return `mcedu_timetable::${klass || '_default'}`; }
+
+function loadFromStorage(klass){
+  if(!klass) return { klass:'', cells:{} };
+  try{
+    const raw = localStorage.getItem(storageKey(klass));
+    if(!raw) return { klass, cells:{} };
+    const parsed = JSON.parse(raw);
+    return parsed;
+  }catch(e){
+    console.error('load err', e);
+    return { klass, cells:{} };
+  }
+}
+
+function saveToStorage(state){
+  if(!state.klass) return;
+  localStorage.setItem(storageKey(state.klass), JSON.stringify(state));
+}
+
+/* ---------- build grid UI (adds inline edit/delete controls) ---------- */
+function buildGrid(){
+  gridRoot.innerHTML = '';
+
+  // top-left head
+  const head = el('div',['cell','head']); head.textContent = 'Time \\ Day'; gridRoot.appendChild(head);
+  // day heads
+  days.forEach(d => {
+    const c = el('div',['cell','head']); c.textContent = d; gridRoot.appendChild(c);
+  });
+
+  // for each slot: left time cell + seven slot cells
+  defaultSlots.forEach(slot => {
+    const timeCell = el('div',['time-cell']); timeCell.textContent = slot; gridRoot.appendChild(timeCell);
+
+    days.forEach(day => {
+      const key = `${day}|${slot}`;
+      const cell = el('div',['slot']);
+      cell.dataset.key = key;
+
+      const content = state.cells[key];
+      if(content && (content.subject || content.teacher)){
+        // show filled
+        const subj = el('div',['subject']); subj.textContent = content.subject || '(no subject)';
+        const teach = el('div',['teacher']); teach.textContent = content.teacher || '';
+        cell.appendChild(subj); cell.appendChild(teach);
+      } else {
+        cell.classList.add('empty');
+        cell.textContent = '— empty —';
+      }
+
+      // cell actions container
+      const actions = el('div',['cell-actions']);
+      // edit button
+      const editBtn = el('button'); editBtn.className = 'action-circle'; editBtn.title='Edit';
+      editBtn.innerHTML = '✏️';
+      editBtn.addEventListener('click', (ev)=>{ ev.stopPropagation(); openModal(day, slot); });
+      actions.appendChild(editBtn);
+
+      // delete button
+      const delBtn = el('button'); delBtn.className = 'action-circle'; delBtn.title='Delete';
+      delBtn.innerHTML = '🗑️';
+      delBtn.addEventListener('click', (ev)=>{ ev.stopPropagation(); deleteCell(day, slot); });
+      actions.appendChild(delBtn);
+
+      cell.appendChild(actions);
+
+      // mini add/edit button (keeps previous UI & mobile friendly)
+      const mini = el('button'); mini.className = 'mini'; mini.innerHTML = '＋';
+      mini.title = 'Edit slot';
+      mini.addEventListener('click', (ev)=>{ ev.stopPropagation(); openModal(day, slot); });
+      cell.appendChild(mini);
+
+      // click entire cell to edit too
+      cell.addEventListener('click', ()=> openModal(day, slot));
+
+      gridRoot.appendChild(cell);
+    });
+  });
+}
+
+/* small helper to create element */
+function el(tag, classes=[]){
+  const e = document.createElement(tag);
+  classes.forEach(c => e.classList.add(c));
+  return e;
+}
+
+/* ---------- modal logic ---------- */
+const modal = document.getElementById('modal');
+const mClass = document.getElementById('mClass');
+const mDay = document.getElementById('mDay');
+const mSlotSelect = document.getElementById('mSlotSelect');
+const mSubject = document.getElementById('mSubject');
+const mTeacher = document.getElementById('mTeacher');
+const saveModalBtn = document.getElementById('saveModalBtn');
+const deleteModalBtn = document.getElementById('deleteModalBtn');
+const closeModalBtn = document.getElementById('closeModalBtn');
+
+let editingKey = null;
+
+function openModal(day, slot){
+  // auto-set class if empty (so user doesn't get blocked)
+  if(!state.klass){
+    let typed = classInput.value.trim();
+    if(!typed){
+      alert('Please enter a class name (top-left) or type it now.');
+      classInput.focus();
+      return;
+    }
+    state.klass = typed;
+  }
+
+  editingKey = `${day}|${slot}`;
+  // populate selects
+  mClass.value = state.klass;
+  mDay.innerHTML = ''; days.forEach(d => mDay.appendChild(opt(d)));
+  mDay.value = day;
+  mSlotSelect.innerHTML = ''; defaultSlots.forEach(s => mSlotSelect.appendChild(opt(s))); mSlotSelect.value = slot;
+
+  const data = state.cells[editingKey] || {subject:'', teacher:''};
+  mSubject.value = data.subject || '';
+  mTeacher.value = data.teacher || '';
+
+  modal.style.display = 'flex';
+}
+
+function opt(txt){ const o = document.createElement('option'); o.value = txt; o.textContent = txt; return o; }
+
+saveModalBtn.addEventListener('click', ()=>{
+  const klass = mClass.value.trim();
+  if(!klass){ alert('Class required'); return; }
+  const day = mDay.value, slot = mSlotSelect.value;
+  const subj = mSubject.value.trim(), teach = mTeacher.value.trim();
+
+  // update state
+  if(!state.klass){ state.klass = klass; } // first time
+  const key = `${day}|${slot}`;
+  if(subj || teach){
+    state.cells[key] = { subject: subj, teacher: teach };
+  } else {
+    delete state.cells[key];
+  }
+  saveToStorage(state);
+  buildGrid();
+  modal.style.display = 'none';
+});
+
+deleteModalBtn.addEventListener('click', ()=>{
+  if(!confirm('Delete this slot content?')) return;
+  const key = editingKey;
+  if(key && state.cells[key]) delete state.cells[key];
+  saveToStorage(state);
+  buildGrid();
+  modal.style.display = 'none';
+});
+
+closeModalBtn.addEventListener('click', ()=> modal.style.display='none');
+
+/* ---------- direct delete helper ---------- */
+function deleteCell(day, slot){
+  if(!state.klass){
+    alert('Load or type a class first.');
+    return;
+  }
+  if(!confirm(`Delete entry for ${day} ${slot}?`)) return;
+  const key = `${day}|${slot}`;
+  if(state.cells[key]) delete state.cells[key];
+  saveToStorage(state);
+  buildGrid();
+}
+
+/* ---------- top controls ---------- */
+document.getElementById('loadBtn').addEventListener('click', ()=>{
+  const klass = classInput.value.trim();
+  if(!klass){ alert('Enter class name first'); return; }
+  state = loadFromStorage(klass);
+  // ensure klass stored
+  state.klass = klass;
+  classInput.value = klass;
+  buildGrid();
+  // focus first empty cell if you want: optional
+});
+
+document.getElementById('clearBtn').addEventListener('click', ()=>{
+  if(!state.klass){ alert('Load a class first'); return; }
+  if(!confirm('Clear all local timetable entries for this class?')) return;
+  state.cells = {};
+  saveToStorage(state);
+  buildGrid();
+});
+
+/* Export / Import */
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  if(!state.klass){ alert('Load a class first'); return; }
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `timetable_${state.klass || 'class'}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+document.getElementById('importBtn').addEventListener('click', ()=> document.getElementById('fileImporter').click());
+document.getElementById('fileImporter').addEventListener('change', async (ev)=>{
+  const f = ev.target.files[0];
+  if(!f) return;
+  try{
+    const txt = await f.text();
+    const parsed = JSON.parse(txt);
+    if(!parsed.klass || !parsed.cells) {
+      alert('Invalid timetable file (expected object with klass and cells)');
+      return;
+    }
+    state = parsed;
+    saveToStorage(state);
+    classInput.value = state.klass;
+    buildGrid();
+    alert('Imported successfully');
+  } catch(e){
+    console.error(e); alert('Import failed');
+  } finally { ev.target.value = ''; }
+});
+
+/* print */
+document.getElementById('printBtn').addEventListener('click', ()=> window.print());
+
+/* load initial empty grid */
+(function init(){
+  // make empty state so user sees grid layout even before load
+  state = { klass:'', cells:{} };
+  buildGrid();
+
+  // prefilling modal selects to avoid race
+  days.forEach(d => mDay.appendChild(opt(d)));
+  defaultSlots.forEach(s => mSlotSelect.appendChild(opt(s)));
+})();
+</script>
+
+{% endblock %}
+

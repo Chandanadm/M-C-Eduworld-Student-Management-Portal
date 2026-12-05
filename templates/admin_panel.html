@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+/* TABLE DESIGN */
+.nice-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+    font-size: 15px;
+}
+
+.nice-table thead th {
+    background: rgba(255,255,255,0.2);
+    padding: 12px;
+    color: #110303;
+    text-align: left;
+    backdrop-filter: blur(6px);
+}
+
+.nice-table tbody tr {
+    background: rgba(255,255,255,0.15);
+    transition: 0.25s;
+}
+
+.nice-table tbody tr:hover {
+    background: rgba(255,255,255,0.30);
+    transform: scale(1.01);
+}
+
+.nice-table td {
+    padding: 12px;
+    color: rgb(83, 76, 76);
+}
+
+.nice-table th:first-child,
+.nice-table td:first-child {
+    border-radius: 8px 0 0 8px;
+}
+
+.nice-table th:last-child,
+.nice-table td:last-child {
+    border-radius: 0 8px 8px 0;
+}
+
+/* Ghost button */
+.ghost {
+    background: transparent;
+    color: #ffea00;
+    border: 1px solid #ffea00;
+    padding: 5px 10px;
+    border-radius: 6px;
+    margin-right: 6px;
+    transition: 0.3s;
+    font-size: 14px;
+}
+
+.ghost:hover {
+    background: #ffea00;
+    color: black;
+}
+
+/* layout box */
+.center-box {
+    background: rgba(19, 15, 56, 0.12);
+    padding: 20px;
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    width: 95%;
+    margin: auto;
+    animation: fadeIn 1s;
+}
+
+h3 {
+    color: #ffe680;
+    margin-top: 25px;
+}
+</style>
+
+<h2 style="color:rgb(14, 1, 1);">Admin Panel</h2>
+
+<div class="center-box" style="overflow:auto; max-height:520px;">
+
+    <!-- STUDENT TABLE -->
+    <h3>Students</h3>
+    {% if students %}
+    <table class="nice-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Class</th>
+                <th>Reg ID</th>
+                <th style="text-align:center;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in students %}
+            <tr>
+                <td><a style="color:#110202; text-decoration:underline;" href="{{ url_for('profile', name=s.name) }}">{{ s.name }}</a></td>
+                <td>{{ s.age }}</td>
+                <td>{{ s.class }}</td>
+                <td>{{ s.reg_id }}</td>
+
+                <td style="text-align:center;">
+                    <a class="ghost" href="{{ url_for('student_edit', id=s._id) }}">Edit</a>
+
+                    <form method="POST" action="{{ url_for('student_delete', id=s._id) }}" style="display:inline;">
+                        <button class="ghost" type="submit"
+                            onclick="return confirm('Delete student and their marks?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color:rgb(17, 4, 4);">No students yet.</p>
+    {% endif %}
+
+    <!-- MARKS TABLE -->
+    <h3>Marks</h3>
+    {% if marks %}
+    <table class="nice-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Maths</th>
+                <th>Science</th>
+                <th>English</th>
+                <th style="text-align:center;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in marks %}
+            <tr>
+                <td>{{ m.name }}</td>
+                <td>{{ m.maths }}</td>
+                <td>{{ m.science }}</td>
+                <td>{{ m.english }}</td>
+
+                <td style="text-align:center;">
+                    <a class="ghost" href="{{ url_for('mark_edit', id=m._id) }}">Edit</a>
+
+                    <form method="POST" action="{{ url_for('mark_delete', id=m._id) }}" style="display:inline;">
+                        <button class="ghost" type="submit"
+                            onclick="return confirm('Delete this mark?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color:rgb(14, 7, 7);">No marks yet.</p>
+    {% endif %}
+
+</div>
+
+{% endblock %}

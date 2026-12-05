@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Edit Mark</h2>
+<div class="center-box">
+  <form method="POST" class="form-card">
+    <label>Student Name</label><input name="name" value="{{ mark.name }}" required>
+    <label>Maths</label><input type="number" name="maths" value="{{ mark.maths }}" min="0" max="100">
+    <label>Science</label><input type="number" name="science" value="{{ mark.science }}" min="0" max="100">
+    <label>English</label><input type="number" name="english" value="{{ mark.english }}" min="0" max="100">
+    <div class="form-actions">
+      <button class="btn" type="submit">Save Changes</button>
+      <a class="ghost" href="{{ url_for('admin') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

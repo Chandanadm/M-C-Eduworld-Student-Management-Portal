@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Student Profile</h2>
+
+<div class="center-box profile-view" style="max-width:860px;">
+  <div style="flex:0 0 200px; text-align:center;">
+    {% if photo_filename %}
+      <img src="{{ url_for('static', filename='uploads/' ~ photo_filename) }}" alt="avatar" class="avatar" style="width:180px;height:180px;object-fit:cover;border-radius:12px;">
+    {% else %}
+      <img src="{{ url_for('static', filename='uploads/logo.png') }}" alt="avatar" class="avatar" style="width:140px;border-radius:10px;">
+    {% endif %}
+  </div>
+
+  <div style="flex:1;margin-left:18px;">
+    <h3 style="margin-top:0;">{{ student.name if student else 'Student Name' }}</h3>
+    <p><strong>Class:</strong> {{ student.class if student else '-' }}</p>
+    <p><strong>Age:</strong> {{ student.age if student else '-' }}</p>
+    <p><strong>Reg ID:</strong> {{ student.reg_id if student else '-' }}</p>
+
+    <div style="margin-top:12px;">
+      <a class="btn" href="{{ url_for('marks', name=student.name) if student else url_for('marks') }}">Add/View Marks</a>
+      {% if student %}
+        <a class="ghost" href="{{ url_for('marks_pdf', name=student.name) }}" style="margin-left:8px;">Download PDF</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

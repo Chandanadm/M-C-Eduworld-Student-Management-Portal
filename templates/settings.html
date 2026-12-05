@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.settings-wrap {
+  max-width: 980px;
+  margin: 24px auto;
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+/* Left profile card */
+.profile-card {
+  background: rgba(255,255,255,0.95);
+  padding: 18px;
+  border-radius: 14px;
+  box-shadow: 0 14px 30px rgba(30,30,80,0.06);
+  text-align: center;
+}
+
+.avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 16px;
+  object-fit: cover;
+  border: 6px solid rgba(255,255,255,0.9);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+  margin: 6px auto 12px;
+}
+
+.profile-name { font-size: 20px; font-weight:800; color:#2b2ed6; margin-bottom:6px; }
+.profile-sub { color:#666; font-size:14px; }
+
+/* Right content area */
+.panel {
+  background: rgba(255,255,255,0.98);
+  padding: 18px;
+  border-radius: 14px;
+  box-shadow: 0 14px 30px rgba(30,30,80,0.04);
+}
+
+.form-row { display:flex; gap:12px; margin-top:10px; }
+.form-row .col { flex:1; }
+label { font-weight:700; display:block; margin-bottom:6px; color:#333; }
+input[type="text"], input[type="password"], select {
+  width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(0,0,0,0.08); font-size:14px;
+}
+
+/* toggles */
+.toggle {
+  display:inline-flex; align-items:center; gap:10px;
+}
+.switch {
+  position:relative; width:48px; height:28px; background:#e9e9ef; border-radius:999px; cursor:pointer;
+}
+.switch .knob {
+  position:absolute; top:3px; left:3px; width:22px; height:22px; background:white; border-radius:50%;
+  box-shadow:0 4px 12px rgba(30,30,50,0.12); transition:0.22s;
+}
+.switch.on { background: linear-gradient(90deg,#7d18d7,#a826ff); }
+.switch.on .knob { transform: translateX(20px); }
+
+/* small UI bits */
+.note { color:#666; font-size:13px; margin-top:8px; }
+.actions { display:flex; gap:10px; justify-content:flex-end; margin-top:14px; }
+.btn {
+  background: linear-gradient(90deg,#7d18d7,#a826ff); color:white; padding:10px 14px; border-radius:10px; border:none; cursor:pointer; font-weight:700;
+}
+.ghost {
+  padding:10px 14px; border-radius:10px; background:transparent; border:1px solid rgba(0,0,0,0.06); color:#333; text-decoration:none;
+}
+
+/* responsive */
+@media (max-width:900px) {
+  .settings-wrap { grid-template-columns: 1fr; }
+  .actions { justify-content:flex-start; }
+}
+</style>
+
+<h2 style="color:#2b2ed6;">Settings</h2>
+
+<div class="settings-wrap">
+
+  <!-- PROFILE CARD -->
+  <div class="profile-card">
+    <img id="avatarPreview" class="avatar" src="{{ url_for('static', filename='uploads/logo.png') }}" alt="avatar">
+
+    <div class="profile-name" id="displayName">{{ session.get('user', 'User') }}</div>
+    <div class="profile-sub">M&C EduWorld — Student Portal</div>
+
+    <div style="margin-top:12px;">
+      <label style="font-weight:700; font-size:13px;">Change Photo</label>
+      <input id="photoInput" type="file" accept="image/*" style="width:100%; padding:8px 6px; border-radius:8px; border:1px solid rgba(0,0,0,0.06);">
+      <div class="note">Preview only — to save permanently, upload from your admin panel.</div>
+    </div>
+  </div>
+
+  <!-- SETTINGS PANEL -->
+  <div class="panel">
+    <h3 style="margin:0 0 6px 0; color:#2b2ed6;">Account</h3>
+    <p class="note">Update basic account information and preferences.</p>
+
+    <!-- Account form (client-side demo) -->
+    <div style="margin-top:12px;">
+      <label>Full name</label>
+      <input id="inputName" type="text" value="{{ session.get('user','') }}">
+
+      <div class="form-row">
+        <div class="col">
+          <label>Registration ID</label>
+          <input id="inputReg" type="text" placeholder="e.g. 1RVU23BSC033">
+        </div>
+        <div class="col">
+          <label>Class</label>
+          <select id="inputClass">
+            <option value="">Select class</option>
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+            <option>5</option><option>6</option><option>7</option><option>8</option>
+            <option>9</option><option>10</option><option>11</option><option>12</option>
+            <option>UG</option><option>PG</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <label>About (Bio)</label>
+        <input id="inputBio" type="text" placeholder="Short bio (e.g. 2nd year, CS)">
+      </div>
+    </div>
+
+    <hr style="margin:18px 0; border:none; border-top:1px solid rgba(0,0,0,0.06);">
+
+    <h3 style="margin:0 0 6px 0; color:#2b2ed6;">Security</h3>
+    <p class="note">Change password (this is client-side UI only).</p>
+    <div class="form-row" style="margin-top:8px;">
+      <div class="col">
+        <label>New password</label>
+        <input id="pw1" type="password" placeholder="Enter new password">
+      </div>
+      <div class="col">
+        <label>Confirm password</label>
+        <input id="pw2" type="password" placeholder="Confirm new password">
+      </div>
+    </div>
+
+    <hr style="margin:18px 0; border:none; border-top:1px solid rgba(0,0,0,0.06);">
+
+    <h3 style="margin:0 0 6px 0; color:#2b2ed6;">Preferences</h3>
+    <div style="display:flex; gap:14px; align-items:center; margin-top:8px;">
+      <div>
+        <label style="font-weight:700;">Dark theme</label>
+        <div class="toggle">
+          <div id="themeSwitch" class="switch"><div class="knob"></div></div>
+        </div>
+      </div>
+
+      <div>
+        <label style="font-weight:700;">Email notifications</label>
+        <div class="toggle" style="margin-top:6px;">
+          <div id="notifSwitch" class="switch on"><div class="knob"></div></div>
+        </div>
+      </div>
+
+      <div>
+        <label style="font-weight:700;">Show activity</label>
+        <div class="toggle" style="margin-top:6px;">
+          <div id="activitySwitch" class="switch"><div class="knob"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="saveBtn" class="btn">Save Changes</button>
+      <button id="pwBtn" class="ghost">Update Password</button>
+    </div>
+
+    <p id="saveMsg" class="note" style="margin-top:12px; display:none;"></p>
+  </div>
+</div>
+
+<script>
+  // Image preview
+  const photoInput = document.getElementById('photoInput');
+  const avatarPreview = document.getElementById('avatarPreview');
+  photoInput?.addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => avatarPreview.src = reader.result;
+    reader.readAsDataURL(f);
+  });
+
+  // Toggles (UI-only)
+  function toggleEl(el) {
+    if (!el) return;
+    el.classList.toggle('on');
+  }
+  document.getElementById('themeSwitch')?.addEventListener('click', () => {
+    const el = document.documentElement;
+    toggleEl(document.getElementById('themeSwitch'));
+    if (document.getElementById('themeSwitch').classList.contains('on')) {
+      el.style.background = 'linear-gradient(135deg, #ffffff, #f0f8ff)';
+    } else {
+      el.style.background = 'linear-gradient(135deg, #0f1724, #071029)';
+    }
+  });
+  document.getElementById('notifSwitch')?.addEventListener('click', () => toggleEl(document.getElementById('notifSwitch')));
+  document.getElementById('activitySwitch')?.addEventListener('click', () => toggleEl(document.getElementById('activitySwitch')));
+
+  // Save button (client-side demo)
+  document.getElementById('saveBtn')?.addEventListener('click', () => {
+    const name = document.getElementById('inputName').value || '{{ session.get("user","") }}';
+    const reg = document.getElementById('inputReg').value;
+    const cls = document.getElementById('inputClass').value;
+    const bio = document.getElementById('inputBio').value;
+    const msg = document.getElementById('saveMsg');
+    msg.style.display = 'block';
+    msg.style.color = '#1b7a3a';
+    msg.textContent = `Saved (demo): ${name} • ${reg ? reg : 'no reg'} • class ${cls ? cls : '-'}`;
+    // If you want to save to backend, we can send a fetch POST to a Flask route here.
+  });
+
+  // Password update (client-side validation only)
+  document.getElementById('pwBtn')?.addEventListener('click', () => {
+    const a = document.getElementById('pw1').value;
+    const b = document.getElementById('pw2').value;
+    const msg = document.getElementById('saveMsg');
+    msg.style.display = 'block';
+    if (!a || !b) {
+      msg.style.color = '#b00020';
+      return msg.textContent = 'Both password fields are required.';
+    }
+    if (a !== b) {
+      msg.style.color = '#b00020';
+      return msg.textContent = 'Passwords do not match.';
+    }
+    msg.style.color = '#1b7a3a';
+    msg.textContent = 'Password updated (demo). To persist, I can add a backend route.';
+  });
+</script>
+
+{% endblock %}

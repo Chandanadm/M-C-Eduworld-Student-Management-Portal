@@ -1,0 +1,427 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+/* Layout - improved so left image stretches full height beside the form/table */
+.container-box {
+    max-width: 1100px;
+    margin: 20px auto;
+    background: rgba(255, 255, 255, 0.66);
+    backdrop-filter: blur(8px);
+    padding: 20px;
+    border-radius: 14px;
+    display: flex;
+    gap: 20px;
+    align-items: stretch;          /* ensure both columns stretch equally */
+    align-content: stretch;
+    min-height: 720px;             /* adjust this number if you want taller/shorter */
+    box-sizing: border-box;
+}
+
+/* LEFT IMAGE: fixed column width and stretch to match container height */
+.left-img {
+    flex: 0 0 36%;                 /* fixed-ish width (adjust as desired) */
+    display: flex;                 /* allow image to stretch vertically */
+    align-items: stretch;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 12px;
+    position: relative;
+}
+
+/* make the image fully cover the column and keep aspect ratio */
+.left-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    display: block;
+}
+
+/* form area should take remaining width and flow */
+.form-box { flex: 1 1 64%; }
+
+/* form controls */
+.row { display:flex; gap:10px; }
+.col { flex:1; }
+input, select, textarea { width:100%; padding:10px; border-radius:8px; border:1px solid rgba(0,0,0,0.08); font-size:14px; box-sizing:border-box; }
+button { background: linear-gradient(90deg,#7d18d7,#a826ff); color:#fff; padding:10px 14px; border-radius:10px; border:none; cursor:pointer; font-weight:700; }
+.small-note { font-size:13px; color:#444; }
+
+/* table and control styles */
+.table-wrap { margin-top:18px; background:#fff; border-radius:10px; padding:12px; border:1px solid rgba(0,0,0,0.06); box-sizing:border-box; }
+.controls { display:flex; gap:10px; align-items:center; margin-bottom:10px; }
+.search { flex:1; display:flex; gap:8px; align-items:center; }
+.search input { width:100%; padding:8px 10px; border-radius:8px; border:1px solid rgba(0,0,0,0.08); }
+
+/* pills and table layout */
+.pills { display:flex; gap:8px; }
+.pill { padding:8px 10px; border-radius:20px; background:#f2f2f2; cursor:pointer; border:1px solid rgba(0,0,0,0.05); }
+.pill.active { background:#7d18d7; color:white; }
+.students-table { width:100%; border-collapse:separate; border-spacing:0 8px; font-size:13px; }
+.students-table thead th { text-align:left; padding:8px; color:#333; font-weight:700; }
+.row-card { background:white; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.04); }
+.row-card td { padding:10px; vertical-align:middle; }
+.avatar-small { width:44px; height:44px; object-fit:cover; border-radius:8px; }
+
+/* actions */
+.actions { display:flex; gap:8px; }
+.btn-ghost { background:transparent; border:1px solid #7d18d7; color:#7d18d7; padding:6px 10px; border-radius:8px; cursor:pointer; text-decoration:none; }
+.btn-danger { background:#ff6b6b; color:white; padding:6px 10px; border-radius:8px; border:none; cursor:pointer; }
+
+/* sports */
+.sports-section { background:rgba(255,255,255,0.95); padding:12px; border-radius:10px; border:1px solid rgba(0,0,0,0.04); margin-top:8px; }
+.sport-box { display:flex; align-items:center; gap:10px; padding:8px; border-radius:8px; background:#fbfbfb; cursor:pointer; border:1px solid rgba(0,0,0,0.04); transition:0.15s; }
+.sport-box:hover { transform:translateY(-3px); box-shadow:0 8px 18px rgba(0,0,0,0.06); }
+.sport-box.selected { background:#f1e6ff; border-color:#9b59ff; }
+.sport-icon { width:28px; height:28px; }
+
+/* pagination */
+.pagination { display:flex; gap:8px; justify-content:flex-end; margin-top:10px; align-items:center; }
+.page-btn { padding:6px 10px; border-radius:8px; border:1px solid rgba(0,0,0,0.06); background:#f7f7f7; cursor:pointer; }
+.page-btn.active { background:#7d18d7; color:white; border-color:#7d18d7; }
+
+/* responsive: stack on small screens */
+@media (max-width:900px) {
+  .container-box { flex-direction:column; min-height: auto; }
+  .left-img, .form-box { width:100%; flex: none; }
+  .left-img img { height: 260px; } /* fixed height for mobile */
+}
+</style>
+
+<div class="container-box">
+  <div class="left-img">
+    <!-- classroom image from static/uploads -->
+    <img src="{{ url_for('static', filename='uploads/classroom.js.png') }}" alt="classroom">
+  </div>
+
+  <div class="form-box">
+    <h2 style="margin:0 0 10px 0; color:#2b2540;">Register Student</h2>
+
+    {% if msg %}
+      <div style="padding:8px 12px; background:#e8f9ee; color:#1b7a3a; border-radius:8px; margin-bottom:10px;">{{ msg }}</div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data" id="regForm">
+      <div class="row">
+        <div class="col">
+          <label>Full name</label>
+          <input name="name" placeholder="Full name" required>
+        </div>
+        <div class="col">
+          <label>Date of birth</label>
+          <input type="date" name="dob">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label>Age</label>
+          <input type="number" name="age" min="3" max="120" placeholder="Age">
+        </div>
+        <div class="col">
+          <label>Class</label>
+          <select name="class">
+            <option value="">Select class</option>
+            {% for n in range(1,13) %}<option>{{n}}</option>{% endfor %}
+            <option>UG</option><option>PG</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label>Registration ID</label>
+          <input name="reg_id" placeholder="Reg ID" required>
+        </div>
+        <div class="col">
+          <label>Photo (optional)</label>
+          <input type="file" name="photo" accept="image/*">
+          <div class="small-note">Uploaded photo will be shown as a small clickable thumbnail in the table.</div>
+        </div>
+      </div>
+
+      <label>Hobbies</label>
+      <input name="hobbies" placeholder="Reading, Painting">
+
+      <!-- SPORTS: Animated checkboxes + other + skill -->
+      <div class="sports-section" id="sportsSection">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong>Sports (choose one or more)</strong>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <small style="color:#666;">Skill</small>
+            <select id="skillLevel" style="padding:6px 8px; border-radius:6px; border:1px solid rgba(0,0,0,0.08);">
+              <option value="">Skill level</option>
+              <option>Beginner</option><option>Intermediate</option><option>Pro</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:8px;">
+          <label class="sport-box" data-cat="outdoor">
+            <input type="checkbox" name="sports_list" value="Basketball" style="display:none;">
+            <img class="sport-icon" src="https://cdn-icons-png.flaticon.com/512/861/861512.png" alt="">
+            <span>Basketball</span>
+          </label>
+
+          <label class="sport-box" data-cat="outdoor">
+            <input type="checkbox" name="sports_list" value="Throwball" style="display:none;">
+            <img class="sport-icon" src="https://cdn-icons-png.flaticon.com/512/1047/1047711.png" alt="">
+            <span>Throwball</span>
+          </label>
+
+          <label class="sport-box" data-cat="indoor">
+            <input type="checkbox" name="sports_list" value="Handball" style="display:none;">
+            <img class="sport-icon" src="https://cdn-icons-png.flaticon.com/512/3302/3302056.png" alt="">
+            <span>Handball</span>
+          </label>
+
+          <label class="sport-box" data-cat="outdoor">
+            <input type="checkbox" name="sports_list" value="Cricket" style="display:none;">
+            <img class="sport-icon" src="https://cdn-icons-png.flaticon.com/512/3456/3456073.png" alt="">
+            <span>Cricket</span>
+          </label>
+
+          <label class="sport-box" id="otherBox" data-cat="other">
+            <input type="checkbox" id="otherCheck" style="display:none;">
+            <img class="sport-icon" src="https://cdn-icons-png.flaticon.com/512/1828/1828884.png" alt="">
+            <span>Other</span>
+          </label>
+
+          <div style="grid-column:1 / -1;">
+            <input id="otherInput" name="other_sport" placeholder="If Other selected, type sport name here" disabled style="width:100%; padding:8px; border-radius:8px; border:1px solid rgba(0,0,0,0.08);">
+          </div>
+        </div>
+
+        <!-- hidden final values that will be set before submit -->
+        <input type="hidden" id="sportsFinal" name="sports">
+        <input type="hidden" id="skillFinal" name="skill_level">
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:8px;">
+        <button type="submit">Save Student</button>
+        <a href="{{ url_for('dashboard') }}" style="padding:8px 10px; border-radius:8px; background:#f2f5fb; color:#444; text-decoration:none; display:inline-flex; align-items:center;">Cancel</a>
+      </div>
+    </form>
+
+    <!-- SEARCH / FILTER / EXPORT CONTROLS -->
+    <div class="table-wrap" style="margin-top:18px;">
+      <div class="controls">
+        <div class="search">
+          <input id="searchInput" placeholder="Search student by name..." />
+        </div>
+
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select id="classFilter" style="padding:8px; border-radius:8px; border:1px solid rgba(0,0,0,0.08);">
+            <option value="">Filter by class (All)</option>
+            {% for n in range(1,13) %}<option value="{{n}}">{{n}}</option>{% endfor %}
+            <option value="UG">UG</option><option value="PG">PG</option>
+          </select>
+
+          <select id="pageSize" style="padding:8px; border-radius:8px; border:1px solid rgba(0,0,0,0.08);">
+            <option value="5">5 / page</option>
+            <option value="10" selected>10 / page</option>
+            <option value="20">20 / page</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- STUDENTS TABLE -->
+      <table class="students-table" id="studentsTable">
+        <thead>
+          <tr>
+            <th style="width:78px">Photo</th>
+            <th>Name</th>
+            <th>DOB</th>
+            <th>Age</th>
+            <th>Class</th>
+            <th>Reg ID</th>
+            <th>Hobbies</th>
+            <th>Sports</th>
+            <th style="width:150px">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="studentsTbody">
+          {% for s in students %}
+          <tr class="row-card" data-name="{{ s.name | lower }}" data-class="{{ s.class }}">
+            <td style="text-align:center;">
+              {% if s.photo %}
+                <a href="{{ url_for('static', filename='uploads/' ~ s.photo) }}" target="_blank" style="text-decoration:none; color:#7d18d7;">
+                  <img class="avatar-small" src="{{ url_for('static', filename='uploads/' ~ s.photo) }}" alt="p">
+                  <div style="font-size:11px; color:#777;">View</div>
+                </a>
+              {% else %}
+                <div style="font-size:12px; color:#777;">No photo</div>
+              {% endif %}
+            </td>
+            <td>{{ s.name }}</td>
+            <td>{{ s.dob or '-' }}</td>
+            <td>{{ s.age or '-' }}</td>
+            <td>{{ s.class or '-' }}</td>
+            <td>{{ s.reg_id or '-' }}</td>
+            <td>{{ s.hobbies or '-' }}</td>
+            <td>{{ s.sports or '-' }}</td>
+            <td>
+              <div class="actions">
+                <!-- expects s._id to be a string (see app.py change below) -->
+                <a class="btn-ghost" href="{{ url_for('student_edit', id=s._id) }}">Edit</a>
+
+                <form method="POST" action="{{ url_for('student_delete', id=s._id) }}" style="display:inline;" onsubmit="return confirm('Delete student and their marks?');">
+                  <button class="btn-danger" type="submit">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <!-- pagination controls -->
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPTS: sports handling + search + filter + pagination -->
+<script>
+/* ---------- SPORTS: animated boxes + other + skill ---------- */
+(function() {
+  const boxes = document.querySelectorAll('.sport-box');
+  boxes.forEach(box => {
+    box.addEventListener('click', () => {
+      const cb = box.querySelector('input[type="checkbox"]');
+      if (cb) cb.checked = !cb.checked;
+      box.classList.toggle('selected', cb && cb.checked);
+
+      if (box.id === 'otherBox') {
+        const otherInput = document.getElementById('otherInput');
+        otherInput.disabled = !(cb && cb.checked);
+        if (!otherInput.disabled) otherInput.focus();
+      }
+    });
+  });
+
+  // before submit: collect sports + skill into hidden inputs
+  const form = document.getElementById('regForm');
+  form.addEventListener('submit', function(e){
+    const selected = [];
+    document.querySelectorAll("input[name='sports_list']:checked").forEach(c => selected.push(c.value));
+    const otherCheck = document.getElementById('otherCheck');
+    const otherInput = document.getElementById('otherInput');
+    if (otherCheck && otherCheck.checked && otherInput && otherInput.value.trim()) selected.push(otherInput.value.trim());
+
+    document.getElementById('sportsFinal').value = selected.join(', ');
+    document.getElementById('skillFinal').value = document.getElementById('skillLevel').value || '';
+    // allow normal submit to continue
+  });
+})();
+
+/* ---------- CLIENT-SIDE SEARCH / FILTER / PAGINATION ---------- */
+(function() {
+  const searchInput = document.getElementById('searchInput');
+  const classFilter = document.getElementById('classFilter');
+  const tbody = document.getElementById('studentsTbody');
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  const pageSizeSelect = document.getElementById('pageSize');
+  const paginationDiv = document.getElementById('pagination');
+
+  let state = {
+    query: '',
+    classVal: '',
+    page: 1,
+    pageSize: parseInt(pageSizeSelect.value, 10)
+  };
+
+  function filterRows() {
+    const q = state.query.trim().toLowerCase();
+    const cls = state.classVal;
+    return rows.filter(r => {
+      const name = r.dataset.name || '';
+      const rclass = r.dataset.class || '';
+      if (q && !name.includes(q)) return false;
+      if (cls && cls !== '' && rclass !== cls) return false;
+      return true;
+    });
+  }
+
+  function renderPage() {
+    const filtered = filterRows();
+    const total = filtered.length;
+    const pageSize = state.pageSize;
+    const pages = Math.max(1, Math.ceil(total / pageSize));
+    if (state.page > pages) state.page = pages;
+    const start = (state.page - 1) * pageSize;
+    const end = start + pageSize;
+
+    // hide all rows, then show current page rows
+    rows.forEach(r => r.style.display = 'none');
+    filtered.slice(start, end).forEach(r => r.style.display = '');
+
+    renderPagination(pages, total);
+  }
+
+  function renderPagination(pages, total) {
+    paginationDiv.innerHTML = '';
+    if (pages <= 1) {
+      const info = document.createElement('div');
+      info.style.marginLeft = 'auto';
+      info.textContent = total + ' student(s)';
+      paginationDiv.appendChild(info);
+      return;
+    }
+
+    const info = document.createElement('div');
+    info.style.marginRight = 'auto';
+    info.style.color = '#555';
+    info.textContent = total + ' student(s)';
+    paginationDiv.appendChild(info);
+
+    const createBtn = (txt, p, cls) => {
+      const b = document.createElement('button');
+      b.className = 'page-btn' + (cls ? ' ' + cls : '');
+      b.textContent = txt;
+      b.onclick = () => { state.page = p; renderPage(); };
+      return b;
+    };
+
+    // prev
+    if (state.page > 1) paginationDiv.appendChild(createBtn('Prev', state.page - 1));
+    // page numbers (show up to 7)
+    const range = 3;
+    const start = Math.max(1, state.page - range);
+    const stop = Math.min(pages, state.page + range);
+    for (let i = start; i <= stop; i++) {
+      const cls = (i === state.page) ? 'active' : '';
+      paginationDiv.appendChild(createBtn(i, i, cls));
+    }
+    // next
+    if (state.page < pages) paginationDiv.appendChild(createBtn('Next', state.page + 1));
+  }
+
+  // events
+  searchInput.addEventListener('input', () => {
+    state.query = searchInput.value;
+    state.page = 1;
+    renderPage();
+  });
+
+  classFilter.addEventListener('change', () => {
+    state.classVal = classFilter.value;
+    state.page = 1;
+    renderPage();
+  });
+
+  pageSizeSelect.addEventListener('change', () => {
+    state.pageSize = parseInt(pageSizeSelect.value, 10);
+    state.page = 1;
+    renderPage();
+  });
+
+  // initial render
+  renderPage();
+
+})();
+</script>
+
+{% endblock %}

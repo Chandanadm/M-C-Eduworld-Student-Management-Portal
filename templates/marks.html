@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+/* ---------- PAGE BACKGROUND IMAGE ---------- */
+.page-bg {
+    width: 100%;
+    min-height: 100vh;
+    padding: 40px 20px;
+
+    /* your background image */
+    background: url("{{ url_for('static', filename='uploads/bg_home.jpg') }}") no-repeat center center / cover;
+
+    /* soft left-to-right fade just like Careers at RVU */
+    position: relative;
+}
+
+.page-bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(226, 208, 222) 10%, rgba(255,255,255,0.7) 50%, rgba(255,255,255,0) 90%);
+    z-index: 1;
+}
+
+/* ---------- FORM CARD ---------- */
+.center-box.small-form {
+    max-width: 700px;
+    margin: auto;
+    background: rgba(240, 241, 243, 0.85);
+    padding: 25px;
+    border-radius: 14px;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 10px 30px rgba(20,20,60,0.06);
+    position: relative;
+    z-index: 2;
+}
+
+.form-card label {
+    display: block;
+    margin-top: 10px;
+    color: #333;
+    font-weight: 600;
+}
+
+.form-card input, 
+.form-card select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(0,0,0,0.08);
+    font-size: 14px;
+}
+
+/* ---------- BUTTONS ---------- */
+.form-actions {
+    margin-top: 16px;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.btn {
+    background: linear-gradient(90deg,#151224,#14091c);
+    color: rgb(100, 179, 148);
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 14px;
+    background: transparent;
+    color: #555;
+    border-radius: 10px;
+    text-decoration: none;
+    border: 1px solid rgba(0,0,0,0.06);
+}
+
+.small-note {
+    color: #666;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+h2 {
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    margin-bottom: 20px;
+}
+</style>
+
+
+<!-- PAGE WRAPPER WITH BACKGROUND -->
+<div class="page-bg">
+
+    <h2>Enter Marks</h2>
+
+    <div class="center-box small-form">
+        <form method="POST" class="form-card">
+
+            <label>Student Name (type or choose)</label>
+
+            {% if students and students|length > 0 %}
+                <select name="student_select">
+                    <option value="">-- choose a student (or type below) --</option>
+                    {% for s in students %}
+                        <option value="{{ s }}" {% if s == student_name %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+                <div class="small-note">Tip: choose from list OR type a different name below.</div>
+            {% endif %}
+
+            <input name="name" placeholder="Type student name here" value="{{ student_name }}">
+
+            <label>Maths</label>
+            <input type="number" name="maths" min="0" max="100" step="1">
+
+            <label>Science</label>
+            <input type="number" name="science" min="0" max="100" step="1">
+
+            <label>English</label>
+            <input type="number" name="english" min="0" max="100" step="1">
+
+            <label>Computer Science</label>
+            <input type="number" name="computerscience" min="0" max="100" step="1">
+
+            <label>Kannada</label>
+            <input type="number" name="kannada" min="0" max="100" step="1">
+
+            <div class="form-actions">
+                <button class="btn" type="submit">Save Marks</button>
+                <a class="ghost" href="{{ url_for('dashboard') }}">Back</a>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+
+{% endblock %}

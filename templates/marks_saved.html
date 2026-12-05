@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Marks Saved</h1><p class="muted">Saved entry and all marks below.</p></div>
+</div>
+
+<div class="center-box">
+  <div id="savePopup" class="toast">✅ Marks Saved Successfully!</div>
+
+  <div class="saved-summary">
+    <h3>{{ saved.name }}</h3>
+    <p class="muted">Maths: <strong>{{ saved.maths }}</strong> • Science: <strong>{{ saved.science }}</strong> • English: <strong>{{ saved.english }}</strong></p>
+  </div>
+
+  <div class="table-wrap">
+    <table class="nice-table">
+      <thead><tr><th>Name</th><th>Maths</th><th>Science</th><th>English</th><th>Total</th></tr></thead>
+      <tbody>
+        {% for m in all_marks %}
+        <tr>
+          <td>{{ m.name }}</td>
+          <td>{{ m.maths }}</td>
+          <td>{{ m.science }}</td>
+          <td>{{ m.english }}</td>
+          <td>{{ m.maths + m.science + m.english }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="form-actions" style="justify-content:flex-end; margin-top:12px;">
+    <a class="btn" href="{{ url_for('dashboard') }}">Go to Dashboard</a>
+    <a class="ghost" href="{{ url_for('marks') }}">Enter More</a>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  const p = document.getElementById('savePopup');
+  if (p) {
+    p.classList.add('show');
+    setTimeout(()=> p.classList.remove('show'), 2600);
+  }
+});
+</script>
+{% endblock %}

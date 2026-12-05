@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Attendance</h2>
+
+<div class="center-box" style="max-width:760px;">
+  <form class="form-card">
+    <label>Student Name</label><input placeholder="Student name">
+
+    <label>Date</label><input type="date">
+
+    <label>Status</label>
+    <select><option>Present</option><option>Absent</option><option>Leave</option></select>
+
+    <div class="form-actions">
+      <button class="btn" type="button">Save (UI only)</button>
+      <a class="ghost" href="{{ url_for('admin') }}">View Students</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
